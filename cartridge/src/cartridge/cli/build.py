@@ -1,8 +1,10 @@
 import argparse
+import subprocess
 
 
 def build(args: argparse.Namespace):
-    print("Starting emulation..")
+    print("Starting build..")
+    subprocess.run(["make"], check=False)
 
 
 def add_parser(commands: argparse._SubParsersAction[argparse.ArgumentParser]):
