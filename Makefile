@@ -1,11 +1,13 @@
 CC := arm-none-eabi-gcc
-OBJCOPY := arm-none-eabi-objcopy 
-CFLAGS := -mcpu=arm7tdmi -mlittle-endian -nostdlib
+OBJCOPY := arm-none-eabi-objcopy
+CFLAGS := -mcpu=arm7tdmi -mlittle-endian -nostdlib -ffreestanding 
 BUILD := build
 SRCFOLDER := src
-SRC := $(SRCFOLDER)/bootstrap.S
+SRC := $(SRCFOLDER)/bootstrap.S $(SRCFOLDER)/main.c
 PROGNAME ?= test
 TARGET := $(BUILD)/$(PROGNAME)
+CFLAGS += -Wl,-Map=$(TARGET).map -Wl,--print-memory-usage
+LINKSCRIPT := $(SRCFOLDER)/gba.ld
 
 # Variables for cartridge.
 #ENTRY_POINT :=
@@ -21,9 +23,9 @@ $(TARGET).gba: $(TARGET).bin
 $(TARGET).bin: $(TARGET).elf
 	$(OBJCOPY) -O binary $^ $@
 
-$(TARGET).elf: $(SRC) 
+$(TARGET).elf: $(SRC) $(LINKSCRIPT)
 	mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) -T $(SRCFOLDER)/gba.ld -o $@ $(SRC)
+	$(CC) $(CFLAGS) -T $(LINKSCRIPT) -o $@ $(SRC)
 
 clean:
 	rm -rf $(BUILD)

@@ -13,6 +13,7 @@ MEMORY {
 */
 SECTIONS {
  .text : {
- KEEP(*(.text));
+	 KEEP(*(.bootstrap));
+	 KEEP(*(.text));
  } > rom
 }
