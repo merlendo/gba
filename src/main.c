@@ -1,33 +1,28 @@
+#include "driver.h"
 #include <stdbool.h>
 #include <stdint.h>
 
 typedef uint16_t u16;
 typedef uint32_t u32;
 
-static void dclear(void) {
-    volatile u16 *hw_lcd_dispcnt_addr = (void *)0x04000000; // LCD Display Control
-    volatile u16 *hw_vram_addr = (void *)0x06000000;        // Video RAM
-    // configure the LCD
-    // - select mode 3 : full screen Video RAM
-    // - select background 2 : required by the mode 3
-    *hw_lcd_dispcnt_addr = 0x0403;
-    // set Video RAM to red (automaticaly displayed on-screen)
-    // - screen width : 240
-    // - screen height : 160
-    // - colors :
-    // - red : 0x001f (5 bits)
-    // - green : 0x03e0 (5 bits)
-    // - bleue : 0x7c00 (5 bits)
-    for (u16 i; i < 240 * 160; i++) {
-        hw_vram_addr[i] = 0x001f;
-    }
-}
-
 void gba_main(u32 r15, u32 r14, u32 r13) {
     (void)r15;
     (void)r14;
     (void)r13;
+
+    dinit();
+    dclear(C_BLACK);
+
+    // RGB palette.
+    for (int16_t i = 0; i <= 31; i++) {
+        int16_t x1 = (DISPLAY_WIDTH / 32) * i;
+        int16_t x2 = (i + 1) * DISPLAY_WIDTH / 32 - 1;
+        drect(x1, 0, x2, 40, C_RGB15(i, 0, 0));
+        drect(x1, 40, x2, 80, C_RGB15(0, i, 0));
+        drect(x1, 80, x2, 120, C_RGB15(0, 0, i));
+        drect(x1, 120, x2, 160, C_RGB15(i, i, i));
+    }
     while (true) {
-        dclear();
+        ;
     }
 }

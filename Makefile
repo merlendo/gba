@@ -3,7 +3,7 @@ OBJCOPY := arm-none-eabi-objcopy
 CFLAGS := -mcpu=arm7tdmi -mlittle-endian -nostdlib -ffreestanding 
 BUILD := build
 SRCFOLDER := src
-SRC := $(SRCFOLDER)/bootstrap.S $(SRCFOLDER)/main.c
+SRC := $(SRCFOLDER)/bootstrap.S $(wildcard $(SRCFOLDER)/*.c)
 PROGNAME ?= test
 TARGET := $(BUILD)/$(PROGNAME)
 CFLAGS += -Wl,-Map=$(TARGET).map -Wl,--print-memory-usage
